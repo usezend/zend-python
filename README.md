@@ -16,13 +16,13 @@ and async clients.
 This package is not published on PyPI. Install it directly from the repository:
 
 ```bash
-pip install "git+https://github.com/oo7kc/zend-python.git"
+pip install "git+https://github.com/kcnewman/zend-python.git"
 ```
 
 Or install a local clone:
 
 ```bash
-git clone https://github.com/oo7kc/zend-python.git
+git clone https://github.com/kcnewman/zend-python.git
 cd zend-python
 pip install .
 ```
