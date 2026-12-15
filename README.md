@@ -3,7 +3,7 @@
 > **Note:** This is an unofficial, independently maintained Python SDK. It is not
 > developed, endorsed, or supported by Zend.
 
-Experimental Python client for the [Zend](https://tryzend.dev) messaging platform. Send SMS, WhatsApp, email, and voice messages — and manage message templates — from a single, typed client.
+Experimental Python client for the [Zend](https://tryzend.com/) messaging platform. Send SMS, WhatsApp, email, and voice messages — and manage message templates — from a single, typed client.
 
 The public API follows Zend's official [Node](https://github.com/usezend/zend-node)
 and [Go](https://github.com/usezend/zend-go) SDKs while using Python-native sync
