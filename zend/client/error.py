@@ -120,7 +120,7 @@ class AuthenticationError(APIError):
 
 
 class PermissionDeniedError(APIError):
-    """403 Forbidden — named to avoid shadowing the builtin PermissionError."""
+    """403 Forbidden, named to avoid shadowing the builtin PermissionError."""
 
 
 class NotFoundError(APIError):

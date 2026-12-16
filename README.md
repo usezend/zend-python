@@ -1,39 +1,16 @@
 # zend-python
 
-> **Note:** This is an unofficial, independently maintained Python SDK. It is not
-> developed, endorsed, or supported by Zend.
+Official Python client for the [Zend](https://tryzend.com/) messaging platform. Send SMS, WhatsApp, email, and voice messages, and read message templates, from a single typed client with sync and async support.
 
-Experimental Python client for the [Zend](https://tryzend.com/) messaging platform. Send SMS, WhatsApp, email, and voice messages — and manage message templates — from a single, typed client.
-
-The public API follows Zend's official [Node](https://github.com/usezend/zend-node)
-and [Go](https://github.com/usezend/zend-go) SDKs while using Python-native sync
-and async clients.
-
-📚 **[Read the docs →](https://tryzend.com/docs)**
+📚 **[Read the docs →](https://tryzend.com/docs/sdks/python)**
 
 ## Installation
 
-This package is not published on PyPI. Install it directly from the repository:
-
 ```bash
-pip install "git+https://github.com/kcnewman/zend-python.git"
+pip install usezend
 ```
 
-Or install a local clone:
-
-```bash
-git clone https://github.com/kcnewman/zend-python.git
-cd zend-python
-pip install .
-```
-
-For development, include the test, lint, type-checking, and build tools:
-
-```bash
-pip install -e ".[dev]"
-```
-
-Requires Python 3.10 or later.
+Requires Python 3.10 or later. The package is called `usezend`; you import it as `zend`.
 
 ## Usage
 
@@ -51,27 +28,26 @@ The API key can also be supplied via the `ZEND_API_KEY` environment variable:
 zend = Zend()
 ```
 
-Override the base URL or request timeout — or set `ZEND_BASE_URL`:
+Override the base URL or the request timeout, or set `ZEND_BASE_URL`:
 
 ```python
 zend = Zend(
     "sent_live_...",
-    base_url="https://staging.api.tryzend.com",
+    base_url="https://api.tryzend.com",
     timeout=30.0,  # seconds
 )
 ```
 
-> **Timeouts are in seconds** (default `30.0`).  
-> `base_url` defaults to `https://api.tryzend.com`.
+`base_url` defaults to `https://api.tryzend.com`, and `timeout` defaults to 30 seconds.
 
-Prefer a context manager so the underlying HTTP connection pool is closed cleanly:
+Use the client as a context manager so its HTTP connection pool is closed cleanly:
 
 ```python
 with Zend("sent_live_...") as zend:
     result = zend.messages.send(to="+233201234567", body="Hello!")
 ```
 
-Every API call returns a typed success/failure `ZendResponse` — see [Errors](#errors) below.
+Every call returns a `ZendResponse` holding either the data or an error. See [Errors](#errors).
 
 ### Async client
 
@@ -115,7 +91,9 @@ zend.messages.send(
 )
 ```
 
-Bulk send:
+`template_params` keys are sent exactly as you write them, since they are your template's variable names.
+
+Send to many recipients in one call:
 
 ```python
 zend.messages.send_bulk(
@@ -134,7 +112,7 @@ zend.messages.send_bulk(
 )
 ```
 
-Other `messages` methods: `get(id)`, `list(params?)`, `cancel(id)`, `retry(id)`.
+Other `messages` methods: `get(id)`, `list(limit=..., offset=...)`, `cancel(id)`, `retry(id)`.
 
 ## Send Email
 
@@ -151,9 +129,9 @@ sent_email = email.unwrap()
 print(f"Email {sent_email.id} sent")
 ```
 
-The email sender argument is named `from_` because `from` is a Python keyword.
+The sender argument is `from_` because `from` is a Python keyword.
 
-Attachments — `content` is `bytes` or a base64 string:
+Attach files with `attachments`. `content` is `bytes` or a base64 string:
 
 ```python
 zend.emails.send(
@@ -167,9 +145,13 @@ zend.emails.send(
 )
 ```
 
-Other `emails` methods: `get(id)`, `list(params?)`.
+Limits: at most 10 attachments, 7 MB total.
+
+Other `emails` methods: `get(id)`, `list(limit=..., offset=...)`.
 
 ## Send Voice
+
+Text-to-speech, falling back to SMS if the call isn't answered:
 
 ```python
 zend.voice.send(
@@ -186,17 +168,20 @@ zend.voice.send(
 )
 ```
 
-Upload a local audio file, then pass the returned URL:
+To play a local audio file, upload it first and pass the returned URL:
 
 ```python
-uploaded = zend.voice.upload(open("message.mp3", "rb"), "message.mp3")
-voice_file = uploaded.unwrap()
+with open("message.mp3", "rb") as f:
+    voice_file = zend.voice.upload(f, "message.mp3").unwrap()
+
 zend.voice.send(recipients=["+233201234567"], voice_url=voice_file.url)
 ```
 
-Other `voice` methods: `get(batch_id)`, `list(params?)`.
+Other `voice` methods: `get(batch_id)`, `list(limit=..., offset=...)`.
 
 ## Templates
+
+Templates are read-only from this SDK:
 
 ```python
 templates = zend.templates.list(
@@ -213,83 +198,37 @@ print(template.name)
 
 ## Errors
 
-API and network failures are returned rather than raised. The result is always one of:
-
-```python
-ZendSuccess(data=T, error=None) | ZendFailure(data=None, error=ZendError)
-```
+API and network failures are returned, not raised. Check `error`, or call `unwrap()` to get the data or raise the error:
 
 ```python
 sms = zend.messages.send(to="+233201234567", body="Hello!")
 
 if sms.error is not None:
-    raise sms.error
-
-print(sms.data.id)
-```
-
-Alternatively, `sms.unwrap()` returns the successful data or raises the contained
-`ZendError`.
-
-Invalid method arguments are programmer errors and raise Pydantic's
-`ValidationError`. Passing both an options model and keyword arguments raises
-`TypeError`.
-
-`ZendError` subclasses include `APIError`, `BadRequestError`, `AuthenticationError`,
-`PermissionDeniedError`, `NotFoundError`, `RateLimitError`, `ServerError`,
-`ZendTimeoutError`, and `ApplicationError`. Attributes:
-
-- `name` — e.g. `"api_error"`, `"timeout"`, `"application_error"`
-- `status_code` — HTTP status when available
-- `code` — provider error code when available
-
-Transport and success-response interpretation failures have distinct types:
-
-```python
-from zend import ResponseValidationError, TransportError, ZendTimeoutError
-
-result = zend.emails.send(
-    from_="you@example.com",
-    to="user@example.com",
-    subject="Hello",
-    html="<p>Hello!</p>",
-)
-error = result.error
-if isinstance(error, ResponseValidationError):
-    # A 2xx response arrived, but JSON decoding or schema validation failed.
-    print("Unusable success response", error.status_code)
-elif isinstance(error, (TransportError, ZendTimeoutError)):
-    # No usable HTTP response was received; status_code is None.
-    print("No usable response")
-elif error is not None:
-    # Existing HTTP rejection types and provider error details still apply.
-    print(error.name, error.status_code)
+    print(sms.error.name, sms.error.status_code, sms.error)
 else:
-    email = result.unwrap()
+    print(sms.data.id)
 ```
 
-`TransportError` and `ResponseValidationError` subclass `ApplicationError`, so
-existing `isinstance(error, ApplicationError)` checks continue to work.
-`ZendTimeoutError` retains its separate inheritance from `ZendError` and its
-existing timeout message. The new errors use stable messages rather than raw
-transport or validation details; callers should branch on types and attributes.
-`ResponseValidationError.status_code` retains the received 2xx status.
-Nonempty malformed JSON is a failure even for untyped or nullable responses;
-empty bodies still succeed when the expected response type permits `None`.
+Every error is a `ZendError` with:
 
-Neither a transport failure (including a timeout) nor an unusable success response
-proves whether the provider performed the operation. These categories do not
-establish acceptance or delivery. Applications remain responsible for retry,
-reconciliation, and duplicate-send policies. The SDK adds no automatic retries
-or retry-safety flag; provider-side idempotency is outside this behavior.
+- `name`: e.g. `"api_error"`, `"timeout"`, `"application_error"`
+- `status_code`: the HTTP status, or `None` when no response arrived
+- `code`: the provider error code, when available
 
-No provider request/correlation ID header convention could be verified in Zend's
-[error documentation](https://www.tryzend.com/docs/platform/errors) or
-[SDK documentation](https://www.tryzend.com/docs/sdks/node). The SDK therefore
-does not guess a header or expose a request ID. The new diagnostics retain no
-complete headers, bodies, credentials, recipient details, request URLs, or raw
-exceptions.
+Catch specific failures with its subclasses: `BadRequestError`, `AuthenticationError`, `PermissionDeniedError`, `NotFoundError`, `RateLimitError`, `ServerError`, `ZendTimeoutError`, `TransportError` (no response received), and `ResponseValidationError` (a success response that couldn't be read).
+
+A timeout or transport failure doesn't tell you whether Zend accepted the message, so check with `get(id)` or your webhooks before retrying a send.
+
+Invalid arguments are programming errors and raise Pydantic's `ValidationError` right away.
 
 ## Full example
 
 See [`examples/quickstart.py`](./examples/quickstart.py) for a complete walkthrough.
+
+## Credits
+
+Originally built by [@kcnewman](https://github.com/kcnewman).
+
+## License
+
+MIT

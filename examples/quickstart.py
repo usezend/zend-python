@@ -9,7 +9,7 @@ from zend import Zend
 
 def main() -> None:
     with Zend(os.environ.get("ZEND_API_KEY")) as zend:
-        # SMS — every option (keep only what you need)
+        # SMS: every option (keep only what you need)
         message = zend.messages.send(
             to="+233201234567",
             body="Hello from Zend!",
@@ -59,7 +59,7 @@ def main() -> None:
         ).unwrap()
         print(f"Email {email.id} sent")
 
-        # Voice — text-to-speech with all options
+        # Voice: text-to-speech with all options
         zend.voice.send(
             recipients=["+233201234567"],
             text="Your order has shipped.",
@@ -73,7 +73,7 @@ def main() -> None:
             },
         ).unwrap()
 
-        # Voice — a pre-recorded audio file
+        # Voice: a pre-recorded audio file
         zend.voice.send(
             recipients=["+233201234567"],
             voice_url="https://cdn.example.com/message.mp3",

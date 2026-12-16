@@ -22,7 +22,7 @@ def _dump_body(body: Any) -> Any:
     """Serialize a request body to snake_case wire JSON.
 
     Pydantic models dump with aliases where set (e.g. ``from_`` → ``from``).
-    Nested maps such as ``template_params`` keep caller key casing as-is —
+    Nested maps such as ``template_params`` keep caller key casing as-is;
     Pydantic leaves ``dict[str, Any]`` values untouched.
     """
     if isinstance(body, BaseModel):

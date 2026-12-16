@@ -1,10 +1,10 @@
 [project]
 name = "usezend"
 dynamic = ["version"]
-description = "Unofficial Python client for the Zend messaging platform"
+description = "Python client for the Zend messaging platform: SMS, WhatsApp, email and voice"
 readme = "README.md"
 license = "MIT"
-authors = [{ name = "kcnewman" }]
+authors = [{ name = "Zend" }, { name = "kcnewman" }]
 requires-python = ">=3.10"
 keywords = ["zend", "sms", "whatsapp", "voice", "email", "otp", "messaging", "sdk"]
 dependencies = [
@@ -14,10 +14,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/oo7kc/zend-python"
+Homepage = "https://tryzend.com/docs/sdks/python"
 Documentation = "https://tryzend.com/docs"
-Repository = "https://github.com/oo7kc/zend-python"
-Issues = "https://github.com/oo7kc/zend-python/issues"
+Repository = "https://github.com/usezend/zend-python"
+Issues = "https://github.com/usezend/zend-python/issues"
 
 [project.optional-dependencies]
 dev = [

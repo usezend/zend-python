@@ -1,4 +1,4 @@
-"""Unofficial Python client for the Zend messaging platform."""
+"""Python client for the Zend messaging platform."""
 
 from zend.client.error import (
     APIError,

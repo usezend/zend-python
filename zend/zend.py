@@ -29,7 +29,7 @@ def _resolve_base_url(base_url: str | None) -> str:
 
 
 class Zend:
-    """Synchronous client for Zend's API (unofficial implementation)."""
+    """Synchronous client for Zend's API."""
 
     _client: HttpClient
     emails: Emails
@@ -69,7 +69,7 @@ class Zend:
 
 
 class AsyncZend:
-    """Asynchronous client for Zend's API (unofficial implementation)."""
+    """Asynchronous client for Zend's API."""
 
     _client: AsyncHttpClient
     emails: AsyncEmails
